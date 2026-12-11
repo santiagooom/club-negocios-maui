@@ -1,0 +1,36 @@
+{
+  "appName": "DBCC",
+  "desc": "Digital Business Club Chatbot: aplicación académica para gestionar miembros, actividades, eventos y participación del Club de Negocios Digitales de la UDLA, con aproximadamente 15 miembros. Facilita encontrar tareas y enlaces a recursos actualmente alojados en Microsoft Teams y consultar responsables, fechas y avances. En esta actividad se desarrolla la aplicación .NET MAUI del proyecto; no se presupone una integración automática con Telegram o Teams.",
+  "version": "10",
+  "delivery": "all",
+  "platforms": [
+    "Windows",
+    "Android"
+  ],
+  "options": [
+    "edit",
+    "search",
+    "validate",
+    "hash",
+    "seed",
+    "teach"
+  ],
+  "modules": [
+    [
+      "Miembros",
+      "nombre:texto, correo:texto, rol:texto, activo:bool"
+    ],
+    [
+      "Actividades",
+      "titulo:texto, descripcion:texto, categoria:texto, miembroId:entero, equipo:texto, estado:texto, prioridad:texto, fechaLimite:fecha, progreso:entero, enlaceRecurso:texto, fijada:bool"
+    ],
+    [
+      "Eventos",
+      "nombre:texto, descripcion:texto, fecha:fecha, hora:texto, lugar:texto, responsable:texto, tipo:texto"
+    ],
+    [
+      "Participacion",
+      "miembroId:entero, actividadId:entero, fecha:fecha, horas:decimal, xp:entero, aprobada:bool"
+    ]
+  ]
+}

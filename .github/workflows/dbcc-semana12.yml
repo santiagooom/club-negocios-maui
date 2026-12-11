@@ -1,0 +1,49 @@
+name: DBCC Semana 12 build and evidence
+on:
+  push:
+    branches: [taller-semana12-dbcc]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install MAUI Windows
+        run: dotnet workload install maui-windows --skip-manifest-update
+      - name: Compile DBCC
+        shell: pwsh
+        run: |
+          New-Item evidencias -ItemType Directory -Force
+          dotnet build Semana12/DBCC/DBCC.csproj -f net10.0-windows10.0.19041.0 -p:TargetFrameworks=net10.0-windows10.0.19041.0 -p:WindowsAppSDKSelfContained=true -p:RuntimeIdentifier=win-x64 -p:SelfContained=true -c Debug 2>&1 | Tee-Object evidencias/compilacion-windows.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run real MAUI UI and capture screenshots
+        shell: pwsh
+        run: |
+          $env:DBCC_EVIDENCE_DIR = Join-Path $PWD 'evidencias'
+          $exe = Get-ChildItem Semana12/DBCC/bin -Filter DBCC.exe -Recurse | Select-Object -First 1
+          if (!$exe) { throw 'No se encontró DBCC.exe' }
+          $app = Start-Process $exe.FullName -PassThru -WorkingDirectory $exe.DirectoryName
+          $deadline = (Get-Date).AddMinutes(3)
+          while (!(Test-Path evidencias/resultado.txt) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          if (Test-Path evidencias/resultado.txt) {
+            $result = Get-Content evidencias/resultado.txt -Raw
+            Write-Output $result
+            if (!$result.StartsWith('OK:')) { throw $result }
+          } else { throw 'No se recibieron evidencias de la app dentro del plazo' }
+          Stop-Process -Id $app.Id -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DBCC-Windows-evidencias
+          path: evidencias/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DBCC-Windows-app
+          path: Semana12/DBCC/bin/Debug/net10.0-windows10.0.19041.0/win-x64/
